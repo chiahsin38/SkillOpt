@@ -19,7 +19,7 @@ This prevents optimizer output from directly mutating `~/.hermes/skills` while s
 - `skillopt/evolution/pipeline.py`
   - Local governance implementation.
   - Does not call external models.
-  - Writes staged artifacts, eval reports, gate decisions, review requests, and promotion records.
+  - Writes staged artifacts, eval reports, gate decisions, review requests, dry-run audit records, and promotion records.
 - `scripts/hermes_skill_evolve.py`
   - CLI wrapper for the governance flow.
 - `tests/test_evolution_pipeline.py`
@@ -106,6 +106,8 @@ python scripts/hermes_skill_evolve.py promote \
 
 Purpose: show what would be written without modifying the live skill. This should be run before real promotion.
 
+Dry-run promotion writes `promotion-dry-run.json` into the candidate staging directory. This gives reviewers and automation a durable audit artifact instead of relying only on stdout.
+
 ### 6. Promote
 
 ```bash
@@ -143,6 +145,7 @@ Important: vector/hybrid search requires embeddings and may download large local
 - Preserve rejected candidates for audit.
 - Promotion requires an explicit approver name.
 - Prefer promotion dry-run before every real write.
+- Treat dangerous command patterns such as `curl ... | bash`, `rm -rf`, `sudo`, and `chmod 777` as safety gate failures.
 - Do not include API keys, tokens, internal customer data, or banking records in fixtures or staged artifacts.
 
 ## Next extensions

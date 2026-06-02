@@ -313,14 +313,17 @@ def promote_candidate(
     candidate = stage_dir / "candidate.md"
     live_skill_path = live_skill_path.expanduser().resolve()
     if dry_run:
-        return {
+        record = {
             "candidate_id": candidate_id,
             "skill_name": skill_name,
             "dry_run": True,
+            "dry_run_at": _utc_now(),
             "would_write": str(live_skill_path),
             "candidate_sha256": _sha256(candidate),
             "approved_by": approved_by,
         }
+        _write_json(stage_dir / "promotion-dry-run.json", record)
+        return record
     archive_dir = registry / "archive" / _safe_name(skill_name) / candidate_id
     archive_dir.mkdir(parents=True, exist_ok=True)
     if live_skill_path.exists():
